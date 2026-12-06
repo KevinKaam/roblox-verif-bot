@@ -2107,11 +2107,25 @@ client.on(
             if (!moneda || !Number.isFinite(cantidad) || cantidad <= 0) return interaction.reply({ content: "🌷 Introduce una cantidad válida.", ephemeral: true });
             const robux = calcularRobux(cantidad, moneda);
             const importe = precioRobux(robux, moneda);
-            const embed = new EmbedBuilder().setColor(COLORES.lavanda).setTitle("🌸 Calculadora · Vanesa Stock")
-                .setDescription(`Con **${moneda.simbolo}${dineroBonito(cantidad)}** puedes comprar aproximadamente:\n\n<:robux:1434392243896193074> **${formatearRobux(robux)} Robux**`)
-                .addFields({name:"🌍 Región",value:moneda.nombre,inline:true},{name:"💗 Precio base",value:`1.000 Robux = ${moneda.simbolo}${dineroBonito(moneda.precio1k)}`,inline:true},{name:"🧾 Importe utilizado",value:`${moneda.simbolo}${dineroBonito(importe)}`,inline:true})
-                .setFooter({text:"Vanesa Stock · Cálculo según la tarifa base"}).setTimestamp();
-            return interaction.reply({ embeds:[embed] });
+            const restante = Math.max(0, Number((cantidad - importe).toFixed(2)));
+            const embed = new EmbedBuilder()
+                .setColor(0xDCD6F7)
+                .setAuthor({ name: "VANESA STOCK  •  CALCULADORA" })
+                .setTitle("💸 ¿Cuántos Robux puedes obtener?")
+                .setDescription(
+                    "Con un presupuesto de **" + moneda.simbolo + dineroBonito(cantidad) + " " + moneda.nombre.split("·").pop().trim() + "** puedes conseguir:\n\n" +
+                    "<:robux:1434392243896193074> **" + formatearRobux(robux) + " ROBUX**\n" +
+                    "━━━━━━━━━━━━━━━━━━━━"
+                )
+                .addFields(
+                    { name: "🌍 Región seleccionada", value: "**" + moneda.nombre + "**", inline: true },
+                    { name: "🏷️ Tarifa", value: "**" + moneda.simbolo + dineroBonito(moneda.precio1k) + "** / 1.000 Robux", inline: true },
+                    { name: "🧾 Total utilizado", value: "**" + moneda.simbolo + dineroBonito(importe) + "**", inline: true },
+                    { name: "💰 Saldo restante", value: "**" + moneda.simbolo + dineroBonito(restante) + "**", inline: true }
+                )
+                .setFooter({ text: "Vanesa Stock • Cálculo según la tarifa configurada" })
+                .setTimestamp();
+            return interaction.reply({ embeds: [embed] });
         }
 
         if (interaction.commandName === "precio") {
@@ -2119,11 +2133,25 @@ client.on(
             const moneda = MONEDAS[interaction.options.getString("moneda", true)];
             if (!moneda || !Number.isSafeInteger(cantidad) || cantidad <= 0) return interaction.reply({ content:"🌷 Introduce una cantidad válida de Robux.",ephemeral:true });
             const total = precioRobux(cantidad, moneda);
-            const embed = new EmbedBuilder().setColor(COLORES.rosa).setTitle("🧁 Precio de Robux · Vanesa Stock")
-                .setDescription(`<:robux:1434392243896193074> **${formatearRobux(cantidad)} Robux** tienen un precio de:\n\n**${moneda.simbolo}${dineroBonito(total)}**`)
-                .addFields({name:"🌍 Región",value:moneda.nombre,inline:true},{name:"💗 Precio base",value:`1.000 Robux = ${moneda.simbolo}${dineroBonito(moneda.precio1k)}`,inline:true})
-                .setFooter({text:"Vanesa Stock · Cálculo según la tarifa base"}).setTimestamp();
-            return interaction.reply({ embeds:[embed] });
+            const embed = new EmbedBuilder()
+                .setColor(0xF6DCE5)
+                .setAuthor({ name: "VANESA STOCK  •  LISTA DE PRECIOS" })
+                .setTitle("🛍️ Precio de tu compra")
+                .setDescription(
+                    "Estás consultando el valor de:\n\n" +
+                    "<:robux:1434392243896193074> **" + formatearRobux(cantidad) + " ROBUX**\n\n" +
+                    "━━━━━━━━━━━━━━━━━━━━\n" +
+                    "**TOTAL A PAGAR**\n" +
+                    "# " + moneda.simbolo + dineroBonito(total)
+                )
+                .addFields(
+                    { name: "🌍 Región", value: "**" + moneda.nombre + "**", inline: true },
+                    { name: "🏷️ Tarifa aplicada", value: "**" + moneda.simbolo + dineroBonito(moneda.precio1k) + "** por cada 1.000 Robux", inline: true },
+                    { name: "📦 Cantidad", value: "**" + formatearRobux(cantidad) + " Robux**", inline: true }
+                )
+                .setFooter({ text: "Vanesa Stock • Precio según la tarifa vigente" })
+                .setTimestamp();
+            return interaction.reply({ embeds: [embed] });
         }
 
         // ====================================================
