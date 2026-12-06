@@ -805,7 +805,7 @@ function crearTutorial() {
 // CONFIG VANESA STOCK
 // ============================================================
 
-function obtenerConfigVanesa Stock(
+function obtenerConfigVanesaStock(
     db,
     guildId
 ) {
@@ -818,10 +818,10 @@ function obtenerConfigVanesa Stock(
     }
 
     if (
-        !db[guildId].kaamstore
+        !db[guildId].vanesastock
     ) {
 
-        db[guildId].kaamstore = {
+        db[guildId].vanesastock = {
 
             canalAutovouch:
                 null,
@@ -855,7 +855,7 @@ function obtenerConfigVanesa Stock(
     }
 
     const config =
-        db[guildId].kaamstore;
+        db[guildId].vanesastock;
 
     if (!config.roles) {
         config.roles = {};
@@ -2260,7 +2260,7 @@ client.on(
 
                 const groupIds =
                     Object.keys(grupos).filter(
-                        id => !["kaamstore", "robloxApiKey", "robloxApiKeyUpdatedAt"].includes(id)
+                        id => !["vanesastock", "robloxApiKey", "robloxApiKeyUpdatedAt"].includes(id)
                     );
 
                 if (
@@ -2402,7 +2402,7 @@ client.on(
                 interaction.guild.id;
 
             const config =
-                obtenerConfigVanesa Stock(
+                obtenerConfigVanesaStock(
                     db,
                     guildId
                 );
@@ -2587,7 +2587,7 @@ client.on(
                 interaction.guild.id;
 
             const config =
-                obtenerConfigVanesa Stock(
+                obtenerConfigVanesaStock(
                     db,
                     guildId
                 );
@@ -2677,7 +2677,7 @@ client.on(
                 interaction.guild.id;
 
             const config =
-                obtenerConfigVanesa Stock(
+                obtenerConfigVanesaStock(
                     db,
                     guildId
                 );
@@ -2825,7 +2825,7 @@ client.on(
                     interaction.guild.id;
 
                 const config =
-                    obtenerConfigVanesa Stock(
+                    obtenerConfigVanesaStock(
                         db,
                         guildId
                     );
@@ -3123,7 +3123,7 @@ client.on(
             await interaction.deferReply();
             try {
                 const db = cargarDB();
-                const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
+                const config = obtenerConfigVanesaStock(db, interaction.guild.id);
                 let encontrada = null;
 
                 for (const [userId, datos] of Object.entries(config.usuarios || {})) {
@@ -3189,7 +3189,7 @@ client.on(
             await interaction.deferReply({ ephemeral: true });
             try {
                 const db = cargarDB();
-                const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
+                const config = obtenerConfigVanesaStock(db, interaction.guild.id);
                 const backup = {
                     app: "Vanesa Stock BOT",
                     type: "vanesastock_purchases_backup",
@@ -3199,7 +3199,7 @@ client.on(
                     usuarios: config.usuarios || {}
                 };
                 const buffer = Buffer.from(JSON.stringify(backup, null, 2), "utf8");
-                const archivo = new AttachmentBuilder(buffer, { name: `kaamstore-compras-${interaction.guild.id}-${Date.now()}.json` });
+                const archivo = new AttachmentBuilder(buffer, { name: `vanesastock-compras-${interaction.guild.id}-${Date.now()}.json` });
                 return interaction.editReply({ content: `✅ Respaldo generado. Incluye el historial de **${Object.keys(backup.usuarios).length} cliente(s)**. Guárdalo fuera del hosting.`, files: [archivo] });
             } catch (error) {
                 console.error("❌ ERROR COMPRASDATA:", error);
@@ -3228,7 +3228,7 @@ client.on(
                 }
 
                 const db = cargarDB();
-                const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
+                const config = obtenerConfigVanesaStock(db, interaction.guild.id);
                 let importadas = 0;
                 let duplicadas = 0;
                 for (const [userId, datosBackup] of Object.entries(backup.usuarios)) {
@@ -3262,7 +3262,7 @@ client.on(
             if (!esOwner(interaction)) return interaction.reply({ content: "❌ Solo el Owner puede consultar las estadísticas internas.", ephemeral: true });
             try {
                 const db = cargarDB();
-                const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
+                const config = obtenerConfigVanesaStock(db, interaction.guild.id);
                 return interaction.reply({ embeds: [crearEmbedEstadisticas(config)], ephemeral: true });
             } catch (error) {
                 console.error("❌ ERROR ESTADISTICAS:", error);
@@ -3277,7 +3277,7 @@ client.on(
             await interaction.deferReply();
             try {
                 const db = cargarDB();
-                const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
+                const config = obtenerConfigVanesaStock(db, interaction.guild.id);
                 const ranking = Object.entries(config.usuarios || {})
                     .map(([id, u]) => ({ id, robux: Number(u.robuxTotales || 0), gasto: Number(u.dineroGastado || 0), compras: Number(u.compras || 0) }))
                     .filter(u => Number.isFinite(u.robux) && u.robux > 0)
@@ -3320,7 +3320,7 @@ client.on(
             if (!esOwner(interaction)) return interaction.reply({ content: "❌ Solo el Owner puede utilizar este comando.", ephemeral: true });
             const referencia = interaction.options.getString("referencia").trim().toUpperCase();
             const db = cargarDB();
-            const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
+            const config = obtenerConfigVanesaStock(db, interaction.guild.id);
             let encontrado = null;
             for (const [userId, datos] of Object.entries(config.usuarios || {})) {
                 const idx = Array.isArray(datos.historial) ? datos.historial.findIndex(c => String(c.referencia || "").toUpperCase() === referencia) : -1;
