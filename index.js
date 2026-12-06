@@ -2052,6 +2052,55 @@ client.on(
 
         if (!interaction.isChatInputCommand()) return;
 
+        if (interaction.commandName === "addstaff" || interaction.commandName === "delstaff") {
+            if (!esPropietario(interaction)) {
+                return interaction.reply({
+                    content: "❌ Solo el Owner principal puede administrar el staff.",
+                    ephemeral: true
+                });
+            }
+
+            const usuario = interaction.options.getUser("usuario", true);
+            const db = cargarDB();
+            const config = obtenerConfigVanesaStock(db, interaction.guild.id);
+            if (!Array.isArray(config.staffIds)) config.staffIds = [];
+
+            if (interaction.commandName === "addstaff") {
+                if (usuario.id === OWNER_ID) {
+                    return interaction.reply({ content: "ℹ️ Esa persona ya es el Owner principal.", ephemeral: true });
+                }
+                if (config.staffIds.includes(usuario.id)) {
+                    return interaction.reply({ content: "ℹ️ " + usuario + " ya tiene acceso de staff.", ephemeral: true });
+                }
+                config.staffIds.push(usuario.id);
+                guardarDB(db);
+                const embed = new EmbedBuilder()
+                    .setColor(0xCDECCF)
+                    .setTitle("🛡️ Acceso de staff concedido")
+                    .setDescription(usuario + " ahora puede utilizar los comandos administrativos de **Vanesa Stock**.")
+                    .addFields(
+                        { name: "👤 Miembro", value: usuario.toString() + "\n\x60" + usuario.id + "\x60", inline: true },
+                        { name: "🔐 Permisos", value: "Acceso a los comandos del bot", inline: true }
+                    )
+                    .setFooter({ text: "Vanesa Stock BOT • Gestión de personal" })
+                    .setTimestamp();
+                return interaction.reply({ embeds: [embed] });
+            }
+
+            if (!config.staffIds.includes(usuario.id)) {
+                return interaction.reply({ content: "ℹ️ " + usuario + " no figura en la lista de staff.", ephemeral: true });
+            }
+            config.staffIds = config.staffIds.filter(id => id !== usuario.id);
+            guardarDB(db);
+            const embed = new EmbedBuilder()
+                .setColor(0xF6DCE5)
+                .setTitle("🔒 Acceso de staff retirado")
+                .setDescription(usuario + " ya no puede utilizar los comandos administrativos de **Vanesa Stock**.")
+                .setFooter({ text: "Vanesa Stock BOT • Gestión de personal" })
+                .setTimestamp();
+            return interaction.reply({ embeds: [embed] });
+        }
+
         if (interaction.commandName === "calcular") {
             const cantidad = interaction.options.getNumber("cantidad", true);
             const moneda = MONEDAS[interaction.options.getString("moneda", true)];
