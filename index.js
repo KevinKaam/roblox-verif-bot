@@ -1966,8 +1966,8 @@ client.once(
             new SlashCommandBuilder()
                 .setName("calcular")
                 .setDescription("Calcula cuántos Robux puedes comprar con tu dinero")
-                .addNumberOption(o => o.setName("cantidad").setDescription("Cantidad de dinero").setMinValue(0.01).setRequired(true))
-                .addStringOption(o => opcionesMoneda(o)),
+                .addStringOption(o => opcionesMoneda(o))
+                .addNumberOption(o => o.setName("cantidad").setDescription("Cantidad de dinero").setMinValue(0.01).setRequired(true)),
             new SlashCommandBuilder()
                 .setName("precio")
                 .setDescription("Calcula el precio de una cantidad de Robux")
