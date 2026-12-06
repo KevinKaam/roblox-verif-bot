@@ -267,12 +267,23 @@ function descifrar(texto) {
 // OWNER
 // ============================================================
 
-function esOwner(interaction) {
+function esPropietario(interaction) {
+    return interaction.user.id === OWNER_ID;
+}
 
-    return (
-        interaction.user.id ===
-        OWNER_ID
-    );
+// El Owner y el personal autorizado pueden usar los comandos administrativos.
+// Solo el Owner principal puede administrar la lista de staff.
+function esOwner(interaction) {
+    if (esPropietario(interaction)) return true;
+    if (!interaction.guild) return false;
+    try {
+        const db = cargarDB();
+        const config = obtenerConfigVanesaStock(db, interaction.guild.id);
+        return Array.isArray(config.staffIds) && config.staffIds.includes(interaction.user.id);
+    } catch (error) {
+        console.error("❌ No se pudo comprobar el staff:", error);
+        return false;
+    }
 }
 
 // ============================================================
@@ -853,12 +864,17 @@ function obtenerConfigVanesaStock(
             precio1k:
                 DEFAULT_1K_BASE,
 
-            usuarios: {}
+            usuarios: {},
+            staffIds: []
         };
     }
 
     const config =
         db[guildId].vanesastock;
+
+    if (!Array.isArray(config.staffIds)) {
+        config.staffIds = [];
+    }
 
     if (!config.roles) {
         config.roles = {};
@@ -1904,6 +1920,14 @@ client.once(
                 .setDescription("Elimina un grupo de Roblox configurado")
                 .addStringOption(option => option.setName("group_id").setDescription("ID o URL del grupo").setRequired(true))
 ,
+            new SlashCommandBuilder()
+                .setName("addstaff")
+                .setDescription("Autoriza a una persona para usar los comandos administrativos")
+                .addUserOption(o => o.setName("usuario").setDescription("Persona que recibirá acceso de staff").setRequired(true)),
+            new SlashCommandBuilder()
+                .setName("delstaff")
+                .setDescription("Retira el acceso de staff a una persona")
+                .addUserOption(o => o.setName("usuario").setDescription("Persona a la que se retirará el acceso").setRequired(true)),
             new SlashCommandBuilder()
                 .setName("calcular")
                 .setDescription("Calcula cuántos Robux puedes comprar con tu dinero")
