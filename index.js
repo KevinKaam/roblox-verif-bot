@@ -831,6 +831,9 @@ function obtenerConfigVanesaStock(
 
             roles: {
 
+                roleBuyer:
+                    null,
+
                 role1k:
                     null,
 
@@ -859,6 +862,10 @@ function obtenerConfigVanesaStock(
 
     if (!config.roles) {
         config.roles = {};
+    }
+
+    if (config.roles.roleBuyer === undefined) {
+        config.roles.roleBuyer = null;
     }
 
     if (!config.usuarios) {
@@ -1040,16 +1047,18 @@ function obtenerRango(
         };
     }
 
+    if (cantidad >= 100) {
+        return {
+            nombre: "Buyer",
+            nivel: 1,
+            clave: "roleBuyer"
+        };
+    }
+
     return {
-
-        nombre:
-            "Buyer",
-
-        nivel:
-            0,
-
-        clave:
-            null
+        nombre: "Sin rango",
+        nivel: 0,
+        clave: null
     };
 }
 
@@ -1063,122 +1072,46 @@ async function actualizarRoles(
     robux,
     config
 ) {
-
     try {
+        const miembro = await guild.members.fetch(userId);
+        if (!miembro) return;
 
-        const miembro =
-            await guild.members.fetch(
-                userId
-            );
+        const cantidad = Number(robux || 0);
+        const rangos = [
+            { clave: "roleBuyer", minimo: 100, nombre: "Buyer" },
+            { clave: "role1k", minimo: 1000, nombre: "1K Buyer" },
+            { clave: "role10k", minimo: 10000, nombre: "10K Buyer" },
+            { clave: "role100k", minimo: 100000, nombre: "100K Buyer" },
+            { clave: "role500k", minimo: 500000, nombre: "500K Buyer" },
+            { clave: "role1m", minimo: 1000000, nombre: "1M Buyer" }
+        ];
 
-        if (!miembro) {
-            return;
-        }
+        // Los rangos son acumulativos: nunca quitamos un rol ya ganado.
+        for (const rango of rangos) {
+            if (cantidad < rango.minimo) continue;
 
-        const rango =
-            obtenerRango(
-                robux
-            );
+            const roleId = config.roles?.[rango.clave];
+            if (!roleId) continue;
 
-        const rolesConfigurados = [
+            if (miembro.roles.cache.has(roleId)) continue;
 
-            config.roles.role1k,
+            const role = guild.roles.cache.get(roleId);
+            if (!role) {
+                console.log(`⚠️ No existe el rol configurado para ${rango.nombre}: ${roleId}`);
+                continue;
+            }
 
-            config.roles.role10k,
-
-            config.roles.role100k,
-
-            config.roles.role500k,
-
-            config.roles.role1m
-
-        ].filter(Boolean);
-
-        // Quitar todos los rangos anteriores
-        for (
-            const roleId
-            of rolesConfigurados
-        ) {
-
-            if (
-                miembro.roles.cache.has(
-                    roleId
-                )
-            ) {
-
-                try {
-
-                    await miembro.roles.remove(
-                        roleId
-                    );
-
-                } catch (error) {
-
-                    console.error(
-                        `❌ No pude quitar el rol ${roleId}:`,
-                        error.message
-                    );
-                }
+            try {
+                await miembro.roles.add(role);
+                console.log(`🏆 ${role.name} añadido a ${miembro.user.tag}`);
+            } catch (error) {
+                console.error(`❌ Error añadiendo el rol ${rango.nombre}:`, error.message);
             }
         }
-
-        // Añadir el rango correspondiente
-        if (
-            rango.clave
-        ) {
-
-            const roleId =
-                config.roles[
-                    rango.clave
-                ];
-
-            if (
-                roleId
-            ) {
-
-                const role =
-                    guild.roles.cache.get(
-                        roleId
-                    );
-
-                if (!role) {
-
-                    console.log(
-                        `⚠️ No existe el rol ${roleId}.`
-                    );
-
-                    return;
-                }
-
-                try {
-
-                    await miembro.roles.add(
-                        role
-                    );
-
-                    console.log(
-                        `🏆 ${role.name} añadido a ${miembro.user.tag}`
-                    );
-
-                } catch (error) {
-
-                    console.error(
-                        "❌ Error añadiendo rol:",
-                        error.message
-                    );
-                }
-            }
-        }
-
     } catch (error) {
-
-        console.error(
-            "❌ Error actualizando roles:",
-            error
-        );
+        console.error("❌ Error actualizando roles:", error);
     }
 }
-
 // ============================================================
 // AUTOVOUCH
 // ============================================================
@@ -1815,6 +1748,14 @@ client.once(
                 .addRoleOption(
                     option =>
                         option
+                            .setName("rol-buyer")
+                            .setDescription("Rol al llegar a 100 Robux")
+                            .setRequired(true)
+                )
+
+                .addRoleOption(
+                    option =>
+                        option
 
                             .setName(
                                 "rol-1k"
@@ -2370,6 +2311,9 @@ client.on(
                     "canal-comandos"
                 );
 
+            const rolBuyer =
+                interaction.options.getRole("rol-buyer");
+
             const rol1k =
                 interaction.options.getRole(
                     "rol-1k"
@@ -2412,6 +2356,9 @@ client.on(
 
             config.canalComandos =
                 canalComandos.id;
+
+            config.roles.roleBuyer =
+                rolBuyer.id;
 
             config.roles.role1k =
                 rol1k.id;
@@ -2472,6 +2419,12 @@ client.on(
 
                                 inline:
                                     true
+                            },
+
+                            {
+                                name: "🛍️ Buyer · 100+",
+                                value: `${rolBuyer}`,
+                                inline: true
                             },
 
                             {
