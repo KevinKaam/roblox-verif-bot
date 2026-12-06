@@ -1,7 +1,7 @@
 {
-  "name": "roblox-verif-bot",
+  "name": "vanesa-stock-bot",
   "version": "1.0.0",
-  "description": "Bot de verificacion de Roblox para Discord",
+  "description": "Bot de verificación de Roblox y calculadora de precios para Vanesa Stock",
   "main": "index.js",
   "scripts": {
     "start": "node index.js"
