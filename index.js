@@ -32,13 +32,19 @@ const PORT = process.env.PORT || 3000;
 
 const OWNER_ID = "1254918801569349676";
 
-const ROBUX_EMOJI = "<:Robux:1544739089595506698>";
-const ROBLOX_LOGO = "<:RobloxLogo:1551638805834895400>";
-const ROBLOX_VERIFIED = "<:robloxverified:1474655226769309829>";
-const STATUS_ELIGIBLE = "<:approved:1474616603839565886>";
-const STATUS_WAITING = "<:orangealert:1474613707857199274>";
-const STATUS_MISSING = "<:redalert:1474613861402284254>";
+const ROBUX_EMOJI = "<:robux:1434392243896193074>";
+const ROBLOX_LOGO = "<:Roblox:1441222073363202078>";
+const ROBLOX_VERIFIED = "<:Verificado:1441221673540911196>";
+const STATUS_ELIGIBLE = "<:Check:1579232252414402650>";
+const STATUS_WAITING = "<:Neutral:1579232450905907250>";
+const STATUS_MISSING = "<:No:1579232363458601121>";
 const TOP_CROWN = "<a:crown:1474660980884766843>";
+const COLORES = { lavanda: 0xDCD6F7, rosa: 0xF6DCE5, celeste: 0xD9ECF7, crema: 0xF7E7B5, menta: 0xCDECCF };
+const MONEDAS = { global: { nombre: "Global · USD", simbolo: "$", precio1k: 7 }, mexico: { nombre: "México · MXN", simbolo: "$", precio1k: 120 }, peru: { nombre: "Perú · PEN", simbolo: "S/.", precio1k: 23.5 } };
+function dineroBonito(n) { return Number(n).toFixed(2); }
+function precioRobux(n, m) { return Number(n) / 1000 * m.precio1k; }
+function calcularRobux(n, m) { return Math.floor(Number(n) / m.precio1k * 1000); }
+function opcionesMoneda(o) { return o.setName("moneda").setDescription("País o moneda").setRequired(true).addChoices({name:"🌐 Global · USD",value:"global"},{name:"🇲🇽 México · MXN",value:"mexico"},{name:"🇵🇪 Perú · PEN",value:"peru"}); }
 
 const DEFAULT_1K_BASE = 6.60;
 
@@ -65,7 +71,7 @@ const app = express();
 
 app.get("/", (req, res) => {
     res.status(200).send(
-        "🟢 KaamStore BOT está online."
+        "🟢 Vanesa Stock BOT está online."
     );
 });
 
@@ -98,7 +104,7 @@ console.log(
 );
 
 console.log(
-    "       🛍️ KAAMSTORE BOT"
+    "       🛍️ VANESA STOCK BOT"
 );
 
 console.log(
@@ -621,7 +627,7 @@ function crearEmbed(userId, resultados, perfilRoblox) {
         : perfilRoblox.username;
 
     const embed = new EmbedBuilder()
-        .setColor(elegibles === total && total > 0 ? 0x2ECC71 : (pendientes > 0 ? 0xF1C40F : 0x5865F2))
+        .setColor(elegibles === total && total > 0 ? 0xCDECCF : (pendientes > 0 ? 0xF7E7B5 : 0xDCD6F7))
         .setTitle("Grupos Roblox")
         .setDescription(`🆔 **ID Roblox:** \`${userId}\`\n\n**Resumen**\n${STATUS_ELIGIBLE} Elegible: **${elegibles} / ${total}**\n${STATUS_MISSING} Sin unirse: **${noUnidos}**\n${STATUS_WAITING} En espera: **${pendientes}**`)
         .addFields(
@@ -631,7 +637,7 @@ function crearEmbed(userId, resultados, perfilRoblox) {
 
     embed.setAuthor({ name: nombre, ...(perfilRoblox.avatarUrl ? { iconURL: perfilRoblox.avatarUrl } : {}) });
     if (perfilRoblox.avatarUrl) embed.setThumbnail(perfilRoblox.avatarUrl);
-    embed.setFooter({ text: "KaamStore BOT • Verificación de Roblox" }).setTimestamp();
+    embed.setFooter({ text: "Vanesa Stock BOT • Verificación de Roblox" }).setTimestamp();
     return embed;
 }
 
@@ -715,11 +721,11 @@ function crearTutorial() {
     return new EmbedBuilder()
 
         .setColor(
-            0x5865F2
+            0xDCD6F7
         )
 
         .setTitle(
-            "🔑 Tutorial — KaamStore BOT"
+            "🔑 Tutorial — Vanesa Stock BOT"
         )
 
         .setDescription(
@@ -789,17 +795,17 @@ function crearTutorial() {
         .setFooter({
 
             text:
-                "KaamStore BOT"
+                "Vanesa Stock BOT"
         })
 
         .setTimestamp();
 }
 
 // ============================================================
-// CONFIG KAAMSTORE
+// CONFIG VANESA STOCK
 // ============================================================
 
-function obtenerConfigKaamStore(
+function obtenerConfigVanesa Stock(
     db,
     guildId
 ) {
@@ -933,7 +939,7 @@ function crearReferencia() {
             ];
     }
 
-    return `KSG-${codigo}`;
+    return `VSS-${codigo}`;
 }
 
 // ============================================================
@@ -1218,7 +1224,7 @@ async function enviarAutovouch(
         new EmbedBuilder()
 
             .setColor(
-                0xFF4D5A
+                0xF6DCE5
             )
 
             .setTitle(
@@ -1233,7 +1239,7 @@ async function enviarAutovouch(
             )
 
             .setDescription(
-                `**${usuario.username}** ha realizado una compra en **KaamStore**.`
+                `**${usuario.username}** ha realizado una compra en **Vanesa Stock**.`
             )
 
             .addFields(
@@ -1308,7 +1314,7 @@ async function enviarAutovouch(
             .setFooter({
 
                 text:
-                    "KaamStore • Autovouch"
+                    "Vanesa Stock • Autovouch"
             })
 
             .setTimestamp();
@@ -1368,7 +1374,7 @@ function crearPerfilEmbed(
     return new EmbedBuilder()
 
         .setColor(
-            0xFF4D5A
+            0xF6DCE5
         )
 
         .setTitle(
@@ -1383,7 +1389,7 @@ function crearPerfilEmbed(
         )
 
         .setDescription(
-            `Estadísticas públicas de compras en **KaamStore**.`
+            `Estadísticas públicas de compras en **Vanesa Stock**.`
         )
 
         .addFields(
@@ -1458,7 +1464,7 @@ function crearPerfilEmbed(
         .setFooter({
 
             text:
-                "KaamStore • Perfil público"
+                "Vanesa Stock • Perfil público"
         })
 
         .setTimestamp();
@@ -1475,7 +1481,7 @@ function crearSinComprasEmbed(
     return new EmbedBuilder()
 
         .setColor(
-            0xFEE75C
+            0xF7E7B5
         )
 
         .setTitle(
@@ -1491,13 +1497,13 @@ function crearSinComprasEmbed(
 
         .setDescription(
             `${usuario}\n\n` +
-            "⚠️ **No tiene ninguna compra registrada en KaamStore.**"
+            "⚠️ **No tiene ninguna compra registrada en Vanesa Stock.**"
         )
 
         .setFooter({
 
             text:
-                "KaamStore • Perfil público"
+                "Vanesa Stock • Perfil público"
         })
 
         .setTimestamp();
@@ -1577,8 +1583,8 @@ function crearEmbedEstadisticas(config) {
     const total = resumirCompras(compras);
 
     return new EmbedBuilder()
-        .setColor(0x5865F2)
-        .setTitle("📊 ESTADÍSTICAS DE KAAMSTORE")
+        .setColor(0xDCD6F7)
+        .setTitle("📊 ESTADÍSTICAS DE VANESA STOCK")
         .setDescription(`Resumen de ventas · Zona horaria: **Quebec (America/Toronto)**\n📅 Hoy: **${hoy}**\n📆 Semana: **${semanaInicio} al ${semanaFin}** (lunes a domingo; acumulado hasta hoy)\n🗓️ Mes: **${mesInicio} al ${hoy}** (acumulado del mes)`)
         .addFields(
             campoEstadistica("☀️ VENTAS DE HOY", dia),
@@ -1695,7 +1701,7 @@ client.once(
                 )
 
                 .setDescription(
-                    "Muestra tu perfil público de KaamStore"
+                    "Muestra tu perfil público de Vanesa Stock"
                 ),
 
             // ------------------------------------------------
@@ -1761,7 +1767,7 @@ client.once(
                 )
 
                 .setDescription(
-                    "Configura KaamStore"
+                    "Configura Vanesa Stock"
                 )
 
                 .addChannelOption(
@@ -1936,27 +1942,37 @@ client.once(
                 .addAttachmentOption(option => option.setName("archivo").setDescription("Archivo JSON generado por /comprasdata").setRequired(true)),
             new SlashCommandBuilder()
                 .setName("estadisticas")
-                .setDescription("Muestra las ventas diarias, semanales y mensuales de KaamStore"),
+                .setDescription("Muestra las ventas diarias, semanales y mensuales de Vanesa Stock"),
             new SlashCommandBuilder()
                 .setName("comprobante")
                 .setDescription("Genera un comprobante de una compra registrada")
                 .addStringOption(option => option
                     .setName("referencia")
-                    .setDescription("Referencia de la compra, por ejemplo KSG-ABCDEFG")
+                    .setDescription("Referencia de la compra, por ejemplo VSS-ABCDEFG")
                     .setRequired(true)
                 ),
             new SlashCommandBuilder()
                 .setName("top")
-                .setDescription("Muestra el top 10 de compradores de KaamStore"),
+                .setDescription("Muestra el top 10 de compradores de Vanesa Stock"),
             new SlashCommandBuilder()
                 .setName("quitarcompra")
                 .setDescription("Elimina una compra usando su referencia")
-                .addStringOption(option => option.setName("referencia").setDescription("Referencia KSG-XXXXXXX").setRequired(true)),
+                .addStringOption(option => option.setName("referencia").setDescription("Referencia VSS-XXXXXXX").setRequired(true)),
             new SlashCommandBuilder()
                 .setName("delgroup")
                 .setDescription("Elimina un grupo de Roblox configurado")
                 .addStringOption(option => option.setName("group_id").setDescription("ID o URL del grupo").setRequired(true))
-
+,
+            new SlashCommandBuilder()
+                .setName("calcular")
+                .setDescription("Calcula cuántos Robux puedes comprar con tu dinero")
+                .addNumberOption(o => o.setName("cantidad").setDescription("Cantidad de dinero").setMinValue(0.01).setRequired(true))
+                .addStringOption(o => opcionesMoneda(o)),
+            new SlashCommandBuilder()
+                .setName("precio")
+                .setDescription("Calcula el precio de una cantidad de Robux")
+                .addIntegerOption(o => o.setName("cantidad").setDescription("Cantidad de Robux").setMinValue(1).setRequired(true))
+                .addStringOption(o => opcionesMoneda(o))
         ].map(
             command =>
                 command.toJSON()
@@ -2033,7 +2049,7 @@ client.on(
                 guardarDB(db);
                 return interaction.editReply({
                     embeds: [new EmbedBuilder()
-                        .setColor(0x57F287)
+                        .setColor(0xCDECCF)
                         .setTitle("🔐 API Key guardada correctamente")
                         .setDescription("La API Key quedó almacenada **cifrada** para este servidor. No tendrás que introducirla al añadir cada grupo.")
                         .addFields(
@@ -2041,7 +2057,7 @@ client.on(
                             { name: "🏠 Alcance", value: "Solo este servidor", inline: true },
                             { name: "➡️ Siguiente paso", value: "Usa `/addgroup` con el ID y el estado de verificación." }
                         )
-                        .setFooter({ text: "KaamStore BOT • Roblox Open Cloud" })
+                        .setFooter({ text: "Vanesa Stock BOT • Roblox Open Cloud" })
                         .setTimestamp()]
                 });
             } catch (error) {
@@ -2070,6 +2086,31 @@ client.on(
         }
 
         if (!interaction.isChatInputCommand()) return;
+
+        if (interaction.commandName === "calcular") {
+            const cantidad = interaction.options.getNumber("cantidad", true);
+            const moneda = MONEDAS[interaction.options.getString("moneda", true)];
+            if (!moneda || !Number.isFinite(cantidad) || cantidad <= 0) return interaction.reply({ content: "🌷 Introduce una cantidad válida.", ephemeral: true });
+            const robux = calcularRobux(cantidad, moneda);
+            const importe = precioRobux(robux, moneda);
+            const embed = new EmbedBuilder().setColor(COLORES.lavanda).setTitle("🌸 Calculadora · Vanesa Stock")
+                .setDescription(`Con **${moneda.simbolo}${dineroBonito(cantidad)}** puedes comprar aproximadamente:\n\n<:robux:1434392243896193074> **${formatearRobux(robux)} Robux**`)
+                .addFields({name:"🌍 Región",value:moneda.nombre,inline:true},{name:"💗 Precio base",value:`1.000 Robux = ${moneda.simbolo}${dineroBonito(moneda.precio1k)}`,inline:true},{name:"🧾 Importe utilizado",value:`${moneda.simbolo}${dineroBonito(importe)}`,inline:true})
+                .setFooter({text:"Vanesa Stock · Cálculo según la tarifa base"}).setTimestamp();
+            return interaction.reply({ embeds:[embed] });
+        }
+
+        if (interaction.commandName === "precio") {
+            const cantidad = interaction.options.getInteger("cantidad", true);
+            const moneda = MONEDAS[interaction.options.getString("moneda", true)];
+            if (!moneda || !Number.isSafeInteger(cantidad) || cantidad <= 0) return interaction.reply({ content:"🌷 Introduce una cantidad válida de Robux.",ephemeral:true });
+            const total = precioRobux(cantidad, moneda);
+            const embed = new EmbedBuilder().setColor(COLORES.rosa).setTitle("🧁 Precio de Robux · Vanesa Stock")
+                .setDescription(`<:robux:1434392243896193074> **${formatearRobux(cantidad)} Robux** tienen un precio de:\n\n**${moneda.simbolo}${dineroBonito(total)}**`)
+                .addFields({name:"🌍 Región",value:moneda.nombre,inline:true},{name:"💗 Precio base",value:`1.000 Robux = ${moneda.simbolo}${dineroBonito(moneda.precio1k)}`,inline:true})
+                .setFooter({text:"Vanesa Stock · Cálculo según la tarifa base"}).setTimestamp();
+            return interaction.reply({ embeds:[embed] });
+        }
 
         // ====================================================
         // TUTORIAL
@@ -2155,7 +2196,7 @@ client.on(
 
                 return interaction.editReply({
                     embeds: [new EmbedBuilder()
-                        .setColor(0x57F287)
+                        .setColor(0xCDECCF)
                         .setTitle("✅ Grupo configurado correctamente")
                         .setDescription(`**${nombre}** quedó añadido y conectado a Roblox Open Cloud.`)
                         .addFields(
@@ -2165,7 +2206,7 @@ client.on(
                             { name: "🔐 API Key", value: "Usando la clave guardada con `/api`", inline: false }
                         )
                         .setURL(`https://www.roblox.com/groups/${groupId}`)
-                        .setFooter({ text: "KaamStore BOT • Roblox Open Cloud" })
+                        .setFooter({ text: "Vanesa Stock BOT • Roblox Open Cloud" })
                         .setTimestamp()]
                 });
             } catch (error) {
@@ -2361,7 +2402,7 @@ client.on(
                 interaction.guild.id;
 
             const config =
-                obtenerConfigKaamStore(
+                obtenerConfigVanesa Stock(
                     db,
                     guildId
                 );
@@ -2398,11 +2439,11 @@ client.on(
                     new EmbedBuilder()
 
                         .setColor(
-                            0x57F287
+                            0xCDECCF
                         )
 
                         .setTitle(
-                            "⚙️ KaamStore configurado"
+                            "⚙️ Vanesa Stock configurado"
                         )
 
                         .setDescription(
@@ -2500,7 +2541,7 @@ client.on(
                         .setFooter({
 
                             text:
-                                "KaamStore BOT"
+                                "Vanesa Stock BOT"
                         })
 
                         .setTimestamp()
@@ -2546,7 +2587,7 @@ client.on(
                 interaction.guild.id;
 
             const config =
-                obtenerConfigKaamStore(
+                obtenerConfigVanesa Stock(
                     db,
                     guildId
                 );
@@ -2570,7 +2611,7 @@ client.on(
                     new EmbedBuilder()
 
                         .setColor(
-                            0x57F287
+                            0xCDECCF
                         )
 
                         .setTitle(
@@ -2578,7 +2619,7 @@ client.on(
                         )
 
                         .setDescription(
-                            "El precio base de KaamStore ha sido cambiado correctamente."
+                            "El precio base de Vanesa Stock ha sido cambiado correctamente."
                         )
 
                         .addFields(
@@ -2636,7 +2677,7 @@ client.on(
                 interaction.guild.id;
 
             const config =
-                obtenerConfigKaamStore(
+                obtenerConfigVanesa Stock(
                     db,
                     guildId
                 );
@@ -2784,7 +2825,7 @@ client.on(
                     interaction.guild.id;
 
                 const config =
-                    obtenerConfigKaamStore(
+                    obtenerConfigVanesa Stock(
                         db,
                         guildId
                     );
@@ -2957,7 +2998,7 @@ client.on(
                         new EmbedBuilder()
 
                             .setColor(
-                                0x57F287
+                                0xCDECCF
                             )
 
                             .setTitle(
@@ -2965,7 +3006,7 @@ client.on(
                             )
 
                             .setDescription(
-                                `La compra de ${usuario} fue registrada correctamente en **KaamStore**.`
+                                `La compra de ${usuario} fue registrada correctamente en **Vanesa Stock**.`
                             )
 
                             .addFields(
@@ -3040,7 +3081,7 @@ client.on(
                             .setFooter({
 
                                 text:
-                                    "KaamStore • Compra registrada"
+                                    "Vanesa Stock • Compra registrada"
                             })
 
                             .setTimestamp()
@@ -3072,9 +3113,9 @@ client.on(
             }
 
             const referencia = interaction.options.getString("referencia", true).trim().toUpperCase();
-            if (!/^KSG-[A-Z0-9]{7}$/.test(referencia)) {
+            if (!/^VSS-[A-Z0-9]{7}$/.test(referencia)) {
                 return interaction.reply({
-                    content: "❌ La referencia no tiene un formato válido. Ejemplo: `KSG-ABCDEFG`.",
+                    content: "❌ La referencia no tiene un formato válido. Ejemplo: `VSS-ABCDEFG`.",
                     ephemeral: true
                 });
             }
@@ -3082,7 +3123,7 @@ client.on(
             await interaction.deferReply();
             try {
                 const db = cargarDB();
-                const config = obtenerConfigKaamStore(db, interaction.guild.id);
+                const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
                 let encontrada = null;
 
                 for (const [userId, datos] of Object.entries(config.usuarios || {})) {
@@ -3116,9 +3157,9 @@ client.on(
                 }).format(fechaCompra);
 
                 const embed = new EmbedBuilder()
-                    .setColor(0x57F287)
+                    .setColor(0xCDECCF)
                     .setTitle("🧾 COMPROBANTE DE COMPRA")
-                    .setDescription(`**KAAMSTORE**\nTu compra figura como registrada en nuestro sistema.\n\n<:approved:1474616603839565886> **COMPRA REGISTRADA**`)
+                    .setDescription(`**VANESA STOCK**\nTu compra figura como registrada en nuestro sistema.\n\n<:Check:1579232252414402650> **COMPRA REGISTRADA**`)
                     .addFields(
                         { name: "🧾 Referencia", value: `\`${referencia}\``, inline: true },
                         { name: "👤 Cliente", value: `<@${userId}>\n${nombreCliente}`, inline: true },
@@ -3129,7 +3170,7 @@ client.on(
                         { name: `${ROBUX_EMOJI} Robux acumulados del cliente`, value: `**${formatearRobux(compra.robuxTotales ?? datos.robuxTotales)} Robux**`, inline: true },
                         { name: "🛍️ Compras acumuladas", value: `**${formatearRobux(datos.compras ?? (datos.historial || []).length)}**`, inline: true }
                     )
-                    .setFooter({ text: "KaamStore BOT • Comprobante generado a partir del historial de compras" })
+                    .setFooter({ text: "Vanesa Stock BOT • Comprobante generado a partir del historial de compras" })
                     .setTimestamp(fechaCompra);
 
                 if (cliente) embed.setThumbnail(cliente.displayAvatarURL({ size: 256 }));
@@ -3148,10 +3189,10 @@ client.on(
             await interaction.deferReply({ ephemeral: true });
             try {
                 const db = cargarDB();
-                const config = obtenerConfigKaamStore(db, interaction.guild.id);
+                const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
                 const backup = {
-                    app: "KaamStore BOT",
-                    type: "kaamstore_purchases_backup",
+                    app: "Vanesa Stock BOT",
+                    type: "vanesastock_purchases_backup",
                     version: 1,
                     guildId: interaction.guild.id,
                     exportedAt: new Date().toISOString(),
@@ -3179,15 +3220,15 @@ client.on(
                 }
                 const response = await axios.get(adjunto.url, { responseType: "arraybuffer", timeout: 30000, maxContentLength: 20 * 1024 * 1024 });
                 const backup = JSON.parse(Buffer.from(response.data).toString("utf8"));
-                if (backup.type !== "kaamstore_purchases_backup" || backup.version !== 1 || !backup.usuarios || typeof backup.usuarios !== "object") {
-                    return interaction.editReply("❌ El archivo no parece ser un respaldo válido de KaamStore.");
+                if (backup.type !== "vanesastock_purchases_backup" || backup.version !== 1 || !backup.usuarios || typeof backup.usuarios !== "object") {
+                    return interaction.editReply("❌ El archivo no parece ser un respaldo válido de Vanesa Stock.");
                 }
                 if (String(backup.guildId) !== String(interaction.guild.id)) {
                     return interaction.editReply("❌ Este respaldo pertenece a otro servidor. No se importó nada.");
                 }
 
                 const db = cargarDB();
-                const config = obtenerConfigKaamStore(db, interaction.guild.id);
+                const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
                 let importadas = 0;
                 let duplicadas = 0;
                 for (const [userId, datosBackup] of Object.entries(backup.usuarios)) {
@@ -3221,7 +3262,7 @@ client.on(
             if (!esOwner(interaction)) return interaction.reply({ content: "❌ Solo el Owner puede consultar las estadísticas internas.", ephemeral: true });
             try {
                 const db = cargarDB();
-                const config = obtenerConfigKaamStore(db, interaction.guild.id);
+                const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
                 return interaction.reply({ embeds: [crearEmbedEstadisticas(config)], ephemeral: true });
             } catch (error) {
                 console.error("❌ ERROR ESTADISTICAS:", error);
@@ -3236,7 +3277,7 @@ client.on(
             await interaction.deferReply();
             try {
                 const db = cargarDB();
-                const config = obtenerConfigKaamStore(db, interaction.guild.id);
+                const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
                 const ranking = Object.entries(config.usuarios || {})
                     .map(([id, u]) => ({ id, robux: Number(u.robuxTotales || 0), gasto: Number(u.dineroGastado || 0), compras: Number(u.compras || 0) }))
                     .filter(u => Number.isFinite(u.robux) && u.robux > 0)
@@ -3244,7 +3285,7 @@ client.on(
                     .slice(0, 10);
 
                 if (!ranking.length) {
-                    return interaction.editReply({ content: "📭 **Todavía no hay compras registradas.**\n\n¡Sé el primero en aparecer en el ranking de KaamStore!" });
+                    return interaction.editReply({ content: "📭 **Todavía no hay compras registradas.**\n\n¡Sé el primero en aparecer en el ranking de Vanesa Stock!" });
                 }
 
                 const medallas = [TOP_CROWN, "🥈", "🥉"];
@@ -3258,11 +3299,11 @@ client.on(
                 }));
 
                 const embed = new EmbedBuilder()
-                    .setColor(0xF1C40F)
-                    .setTitle("🏆 TOP 10 · KAAMSTORE")
+                    .setColor(0xF7E7B5)
+                    .setTitle("🏆 TOP 10 · VANESA STOCK")
                     .setDescription(`✨ **Los compradores más destacados de este servidor**\n\n${filas.join("\n\n━━━━━━━━━━━━━━━━━━\n\n")}`)
                     .addFields({ name: "📈 Estadísticas del ranking", value: `👥 **${ranking.length}** comprador(es) en el Top 10\n🥇 Ordenado por Robux comprados · 💰 Importes acumulados`, inline: false })
-                    .setFooter({ text: `KaamStore BOT • Ranking solicitado por ${interaction.user.username}` })
+                    .setFooter({ text: `Vanesa Stock BOT • Ranking solicitado por ${interaction.user.username}` })
                     .setTimestamp();
 
                 return interaction.editReply({ embeds: [embed] });
@@ -3279,7 +3320,7 @@ client.on(
             if (!esOwner(interaction)) return interaction.reply({ content: "❌ Solo el Owner puede utilizar este comando.", ephemeral: true });
             const referencia = interaction.options.getString("referencia").trim().toUpperCase();
             const db = cargarDB();
-            const config = obtenerConfigKaamStore(db, interaction.guild.id);
+            const config = obtenerConfigVanesa Stock(db, interaction.guild.id);
             let encontrado = null;
             for (const [userId, datos] of Object.entries(config.usuarios || {})) {
                 const idx = Array.isArray(datos.historial) ? datos.historial.findIndex(c => String(c.referencia || "").toUpperCase() === referencia) : -1;
@@ -3295,7 +3336,7 @@ client.on(
             datos.historial.forEach(c => { c.robuxTotales = undefined; c.dineroGastado = undefined; });
             guardarDB(db);
             await actualizarRoles(interaction.guild, userId, datos.robuxTotales, config);
-            return interaction.reply({ embeds: [new EmbedBuilder().setColor(0x57F287).setTitle("✅ Compra eliminada").setDescription(`Se eliminó la referencia **${referencia}**.`).addFields(
+            return interaction.reply({ embeds: [new EmbedBuilder().setColor(0xCDECCF).setTitle("✅ Compra eliminada").setDescription(`Se eliminó la referencia **${referencia}**.`).addFields(
                 { name: "Cliente", value: `<@${userId}>`, inline: true },
                 { name: "Robux eliminados", value: formatearRobux(compra.cantidad || 0), inline: true },
                 { name: "Nuevo total", value: `${formatearRobux(datos.robuxTotales)} Robux`, inline: true }
