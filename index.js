@@ -27,6 +27,7 @@ const crypto = require("crypto");
 
 const TOKEN = process.env.DISCORD_TOKEN;
 const CLIENT_ID = process.env.CLIENT_ID;
+const GUILD_ID = "1543063272792662084";
 const ENCRYPTION_SECRET = process.env.ENCRYPTION_SECRET;
 const PORT = process.env.PORT || 3000;
 
@@ -1954,24 +1955,20 @@ client.once(
         try {
 
             // ================================================
-            // REGISTRAR GLOBALMENTE
+            // REGISTRAR EN EL SERVIDOR (ACTUALIZACIÓN INMEDIATA)
             // ================================================
 
+            if (!CLIENT_ID || !/^\d+$/.test(CLIENT_ID)) {
+                throw new Error("CLIENT_ID falta o no es válido. Revisa la variable en Discloud.");
+            }
+
             await rest.put(
-
-                Routes.applicationCommands(
-                    CLIENT_ID
-                ),
-
-                {
-                    body:
-                        commands
-                }
+                Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID),
+                { body: commands }
             );
 
-            console.log(
-                "✅ Comandos globales registrados."
-            );
+            console.log(`✅ ${commands.length} comandos registrados en el servidor ${GUILD_ID}.`);
+            console.log("📋 Comandos publicados:", commands.map(command => "/" + command.name).join(", "));
 
         } catch (error) {
 
