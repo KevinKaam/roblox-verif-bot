@@ -1955,19 +1955,29 @@ client.once(
         try {
 
             // ================================================
-            // REGISTRAR EN EL SERVIDOR (ACTUALIZACIÓN INMEDIATA)
+            // ELIMINAR COMANDOS DEL SERVIDOR DE TESTING
+            // Y PUBLICAR UNA SOLA LISTA GLOBAL
             // ================================================
 
             if (!CLIENT_ID || !/^\d+$/.test(CLIENT_ID)) {
                 throw new Error("CLIENT_ID falta o no es válido. Revisa la variable en Discloud.");
             }
 
+            // Limpia los comandos específicos del servidor de testing
+            // para evitar que se dupliquen con los comandos globales.
             await rest.put(
                 Routes.applicationGuildCommands(CLIENT_ID, GUILD_ID),
+                { body: [] }
+            );
+
+            // Publica los comandos globalmente (una sola lista para todos los servidores).
+            await rest.put(
+                Routes.applicationCommands(CLIENT_ID),
                 { body: commands }
             );
 
-            console.log(`✅ ${commands.length} comandos registrados en el servidor ${GUILD_ID}.`);
+            console.log(`✅ ${commands.length} comandos globales registrados.`);
+            console.log(`🧹 Comandos específicos eliminados del servidor de testing ${GUILD_ID}.`);
             console.log("📋 Comandos publicados:", commands.map(command => "/" + command.name).join(", "));
 
         } catch (error) {
