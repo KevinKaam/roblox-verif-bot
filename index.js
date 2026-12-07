@@ -164,15 +164,7 @@ async function conectarBaseDeDatos() {
     databaseCache = cargada;
     console.log("✅ MongoDB conectado. Se cargaron los datos de " + documentos.length + " servidor(es).");
 
-    if (documentos.length === 0) {
-        await mongoCollection.insertOne({
-            _id: "vanesa-stock-init",
-            data: { initialized: true },
-            createdAt: new Date()
-        });
-        delete databaseCache["vanesa-stock-init"];
-        console.log("🗃️ Base de datos de Vanesa Stock inicializada.");
-    }
+    console.log("🗃️ Base de datos de Vanesa Stock lista para guardar información.");
 }
 
 function cargarDB() {
@@ -188,7 +180,7 @@ function guardarDB(data) {
     }
 
     databaseCache = data;
-    databaseSaveQueue = databaseSaveQueue.then(async () => {
+    databaseSaveQueue = databaseSaveQueue.catch(() => {}).then(async () => {
         const operaciones = Object.entries(databaseCache).map(([guildId, guildData]) => ({
             replaceOne: {
                 filter: { _id: String(guildId) },
