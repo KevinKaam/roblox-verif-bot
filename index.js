@@ -41,7 +41,7 @@ const STATUS_WAITING = "<:Neutral:1579232450905907250>";
 const STATUS_MISSING = "<:No:1579232363458601121>";
 const TOP_CROWN = "<a:crown:1474660980884766843>";
 const COLORES = { lavanda: 0xDCD6F7, rosa: 0xF6DCE5, celeste: 0xD9ECF7, crema: 0xF7E7B5, menta: 0xCDECCF };
-const MONEDAS = { global: { nombre: "Global · USD", simbolo: "$", precio1k: 7 }, mexico: { nombre: "México · MXN", simbolo: "$", precio1k: 120 }, peru: { nombre: "Perú · PEN", simbolo: "S/.", precio1k: 23.5 } };
+const MONEDAS = { global: { nombre: "Global · USD", bandera: "🌐", simbolo: "$", precio1k: 7 }, mexico: { nombre: "México · MXN", bandera: "🇲🇽", simbolo: "$", precio1k: 120 }, peru: { nombre: "Perú · PEN", bandera: "🇵🇪", simbolo: "S/.", precio1k: 23.5 } };
 function dineroBonito(n) { return Number(n).toFixed(2); }
 function precioRobux(n, m) { return Number(n) / 1000 * m.precio1k; }
 function calcularRobux(n, m) { return Math.floor(Number(n) / m.precio1k * 1000); }
@@ -2113,24 +2113,16 @@ client.on(
             const moneda = MONEDAS[interaction.options.getString("moneda", true)];
             if (!moneda || !Number.isFinite(cantidad) || cantidad <= 0) return interaction.reply({ content: "🌷 Introduce una cantidad válida.", ephemeral: true });
             const robux = calcularRobux(cantidad, moneda);
-            const importe = precioRobux(robux, moneda);
-            const restante = Math.max(0, Number((cantidad - importe).toFixed(2)));
             const embed = new EmbedBuilder()
                 .setColor(0xDCD6F7)
                 .setAuthor({ name: "VANESA STOCK  •  CALCULADORA" })
-                .setTitle("💸 ¿Cuántos Robux puedes obtener?")
+                .setTitle("💸 Conversor de dinero a Robux")
                 .setDescription(
-                    "Con un presupuesto de **" + moneda.simbolo + dineroBonito(cantidad) + " " + moneda.nombre.split("·").pop().trim() + "** puedes conseguir:\n\n" +
-                    "<:robux:1434392243896193074> **" + formatearRobux(robux) + " ROBUX**\n" +
-                    "━━━━━━━━━━━━━━━━━━━━"
+                    moneda.bandera + " **" + moneda.nombre + "**\n" +
+                    "Dinero ingresado: **" + moneda.simbolo + dineroBonito(cantidad) + "**\n\n" +
+                    "<:robux:1434392243896193074> **" + formatearRobux(robux) + " ROBUX**"
                 )
-                .addFields(
-                    { name: "🌍 Región seleccionada", value: "**" + moneda.nombre + "**", inline: true },
-                    { name: "🏷️ Tarifa", value: "**" + moneda.simbolo + dineroBonito(moneda.precio1k) + "** / 1.000 Robux", inline: true },
-                    { name: "🧾 Total utilizado", value: "**" + moneda.simbolo + dineroBonito(importe) + "**", inline: true },
-                    { name: "💰 Saldo restante", value: "**" + moneda.simbolo + dineroBonito(restante) + "**", inline: true }
-                )
-                .setFooter({ text: "Vanesa Stock • Cálculo según la tarifa configurada" })
+                .setFooter({ text: "Vanesa Stock • Calculadora de Robux" })
                 .setTimestamp();
             return interaction.reply({ embeds: [embed] });
         }
