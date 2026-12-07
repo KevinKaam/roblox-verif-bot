@@ -17,8 +17,7 @@ const {
 
 const axios = require("axios");
 const express = require("express");
-const fs = require("fs");
-const path = require("path");
+const { MongoClient } = require("mongodb");
 const crypto = require("crypto");
 
 // ============================================================
@@ -30,6 +29,7 @@ const CLIENT_ID = process.env.CLIENT_ID;
 const GUILD_ID = "1543063272792662084";
 const ENCRYPTION_SECRET = process.env.ENCRYPTION_SECRET;
 const PORT = process.env.PORT || 3000;
+const MONGODB_URI = process.env.MONGODB_URI;
 
 const OWNER_ID = "1254918801569349676";
 
@@ -49,10 +49,12 @@ function opcionesMoneda(o) { return o.setName("moneda").setDescription("País o 
 
 const DEFAULT_1K_BASE = 6.60;
 
-const DATABASE_FILE = path.join(
-    __dirname,
-    "grupos_servidores.json"
-);
+const MONGODB_DATABASE = "vanesa_stock";
+const MONGODB_COLLECTION = "guild_data";
+let mongoClient = null;
+let mongoCollection = null;
+let databaseCache = null;
+let databaseSaveQueue = Promise.resolve();
 
 // ============================================================
 // CLIENTE DISCORD
@@ -134,36 +136,82 @@ if (!ENCRYPTION_SECRET) {
 // BASE DE DATOS
 // ============================================================
 
-function cargarDB() {
-    if (!fs.existsSync(DATABASE_FILE)) {
-        fs.writeFileSync(DATABASE_FILE, "{}", { encoding: "utf8", flag: "wx" });
+async function conectarBaseDeDatos() {
+    if (!MONGODB_URI) {
+        throw new Error("Falta la variable MONGODB_URI en las variables de entorno de Discloud.");
     }
-    try {
-        const raw = fs.readFileSync(DATABASE_FILE, "utf8");
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-            throw new Error("La raíz de la base de datos no es un objeto JSON.");
+
+    mongoClient = new MongoClient(MONGODB_URI, {
+        serverSelectionTimeoutMS: 15000,
+        connectTimeoutMS: 15000,
+        retryWrites: true
+    });
+
+    await mongoClient.connect();
+    const database = mongoClient.db(MONGODB_DATABASE);
+    mongoCollection = database.collection(MONGODB_COLLECTION);
+
+    // Cada servidor tiene su propio documento para evitar un único documento gigante.
+    const documentos = await mongoCollection.find({}).toArray();
+    const cargada = {};
+
+    for (const documento of documentos) {
+        if (documento.data && typeof documento.data === "object" && !Array.isArray(documento.data)) {
+            cargada[String(documento._id)] = documento.data;
         }
-        return parsed;
-    } catch (error) {
-        console.error("❌ No se pudo leer grupos_servidores.json. Se bloquean escrituras para proteger los datos:", error);
-        throw new Error("DATABASE_READ_ERROR");
+    }
+
+    databaseCache = cargada;
+    console.log("✅ MongoDB conectado. Se cargaron los datos de " + documentos.length + " servidor(es).");
+
+    if (documentos.length === 0) {
+        await mongoCollection.insertOne({
+            _id: "vanesa-stock-init",
+            data: { initialized: true },
+            createdAt: new Date()
+        });
+        delete databaseCache["vanesa-stock-init"];
+        console.log("🗃️ Base de datos de Vanesa Stock inicializada.");
     }
 }
 
-function guardarDB(data) {
-    const tempFile = DATABASE_FILE + ".tmp";
-    try {
-        const contenido = JSON.stringify(data, null, 2);
-        fs.writeFileSync(tempFile, contenido, "utf8");
-        // La sustitución atómica evita dejar el JSON a medio escribir.
-        fs.renameSync(tempFile, DATABASE_FILE);
-        return true;
-    } catch (error) {
-        try { if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile); } catch (_) {}
-        console.error("❌ Error guardando la base de datos:", error);
-        throw new Error("DATABASE_WRITE_ERROR");
+function cargarDB() {
+    if (!mongoCollection || !databaseCache) {
+        throw new Error("DATABASE_NOT_READY");
     }
+    return databaseCache;
+}
+
+function guardarDB(data) {
+    if (!mongoCollection || !databaseCache) {
+        throw new Error("DATABASE_NOT_READY");
+    }
+
+    databaseCache = data;
+    databaseSaveQueue = databaseSaveQueue.then(async () => {
+        const operaciones = Object.entries(databaseCache).map(([guildId, guildData]) => ({
+            replaceOne: {
+                filter: { _id: String(guildId) },
+                replacement: {
+                    _id: String(guildId),
+                    data: guildData,
+                    updatedAt: new Date()
+                },
+                upsert: true
+            }
+        }));
+
+        if (operaciones.length > 0) {
+            await mongoCollection.bulkWrite(operaciones, { ordered: true });
+        }
+        console.log("💾 Cambios guardados en MongoDB.");
+        return true;
+    }).catch(error => {
+        console.error("❌ No se pudieron guardar los datos en MongoDB:", error);
+        throw new Error("DATABASE_WRITE_ERROR");
+    });
+
+    return databaseSaveQueue;
 }
 
 // ============================================================
@@ -2018,7 +2066,7 @@ client.on(
                 if (!db[guildId]) db[guildId] = {};
                 db[guildId].robloxApiKey = cifrar(apiKey);
                 db[guildId].robloxApiKeyUpdatedAt = new Date().toISOString();
-                guardarDB(db);
+                await guardarDB(db);
                 return interaction.editReply({
                     embeds: [new EmbedBuilder()
                         .setColor(0xCDECCF)
@@ -2080,7 +2128,7 @@ client.on(
                     return interaction.reply({ content: "ℹ️ " + usuario + " ya tiene acceso de staff.", ephemeral: true });
                 }
                 config.staffIds.push(usuario.id);
-                guardarDB(db);
+                await guardarDB(db);
                 const embed = new EmbedBuilder()
                     .setColor(0xCDECCF)
                     .setTitle("🛡️ Acceso de staff concedido")
@@ -2098,7 +2146,7 @@ client.on(
                 return interaction.reply({ content: "ℹ️ " + usuario + " no figura en la lista de staff.", ephemeral: true });
             }
             config.staffIds = config.staffIds.filter(id => id !== usuario.id);
-            guardarDB(db);
+            await guardarDB(db);
             const embed = new EmbedBuilder()
                 .setColor(0xF6DCE5)
                 .setTitle("🔒 Acceso de staff retirado")
@@ -2241,7 +2289,7 @@ client.on(
                     addedBy: interaction.user.id,
                     addedAt: new Date().toISOString()
                 };
-                guardarDB(db);
+                await guardarDB(db);
 
                 return interaction.editReply({
                     embeds: [new EmbedBuilder()
@@ -2483,7 +2531,7 @@ client.on(
             config.roles.role1m =
                 rol1m.id;
 
-            guardarDB(
+            await guardarDB(
                 db
             );
 
@@ -2661,7 +2709,7 @@ client.on(
                     nuevoPrecio.toFixed(2)
                 );
 
-            guardarDB(
+            await guardarDB(
                 db
             );
 
@@ -3013,7 +3061,7 @@ client.on(
                     compra
                 );
 
-                guardarDB(
+                await guardarDB(
                     db
                 );
 
@@ -3308,7 +3356,7 @@ client.on(
                     }
                     recalcularTotalesUsuario(actual);
                 }
-                guardarDB(db);
+                await guardarDB(db);
                 return interaction.editReply(`✅ **Respaldo restaurado correctamente.**\n\n🛍️ Compras nuevas importadas: **${importadas}**\n♻️ Compras duplicadas omitidas: **${duplicadas}**\n👥 Clientes procesados: **${Object.keys(backup.usuarios).length}**\n\nLas compras que ya existían se conservaron.`);
             } catch (error) {
                 console.error("❌ ERROR DATACOMPRAS:", error);
@@ -3395,7 +3443,7 @@ client.on(
             datos.dineroGastado = Number(datos.historial.reduce((sum, c) => sum + Number(c.precio || 0), 0).toFixed(2));
             datos.compras = datos.historial.length;
             datos.historial.forEach(c => { c.robuxTotales = undefined; c.dineroGastado = undefined; });
-            guardarDB(db);
+            await guardarDB(db);
             await actualizarRoles(interaction.guild, userId, datos.robuxTotales, config);
             return interaction.reply({ embeds: [new EmbedBuilder().setColor(0xCDECCF).setTitle("✅ Compra eliminada").setDescription(`Se eliminó la referencia **${referencia}**.`).addFields(
                 { name: "Cliente", value: `<@${userId}>`, inline: true },
@@ -3417,7 +3465,7 @@ client.on(
             const nombre = guildData[groupId].name || `Grupo ${groupId}`;
             delete guildData[groupId];
             db[interaction.guild.id] = guildData;
-            guardarDB(db);
+            await guardarDB(db);
             return interaction.reply({ content: `✅ Se eliminó **${nombre}** (\`${groupId}\`) de la configuración.`, ephemeral: true });
         }
     }
@@ -3427,9 +3475,21 @@ client.on(
 // LOGIN
 // ============================================================
 
-client.login(
-    TOKEN
-);
+async function iniciarBot() {
+    try {
+        if (!TOKEN) throw new Error("Falta DISCORD_TOKEN.");
+        if (!CLIENT_ID) throw new Error("Falta CLIENT_ID.");
+        if (!ENCRYPTION_SECRET) throw new Error("Falta ENCRYPTION_SECRET.");
+
+        await conectarBaseDeDatos();
+        await client.login(TOKEN);
+    } catch (error) {
+        console.error("❌ No se pudo iniciar Vanesa Stock:", error);
+        process.exit(1);
+    }
+}
+
+iniciarBot();
 
 process.on("unhandledRejection", error => console.error("❌ Promesa rechazada sin manejar:", error));
 process.on("uncaughtException", error => { console.error("❌ Excepción no capturada:", error); });
