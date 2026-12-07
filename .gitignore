@@ -1,0 +1,6 @@
+﻿node_modules/
+.env
+.env.*
+!.env.example
+grupos_servidores.json
+*.log
