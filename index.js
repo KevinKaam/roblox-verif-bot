@@ -973,109 +973,18 @@ function crearReferencia() {
 // RANGOS
 // ============================================================
 
-function obtenerRango(
-    robux
-) {
-
-    const cantidad =
-        Number(
-            robux || 0
-        );
-
-    if (
-        cantidad >= 1000000
-    ) {
-
-        return {
-
-            nombre:
-                "1M Buyer",
-
-            nivel:
-                5,
-
-            clave:
-                "role1m"
-        };
-    }
-
-    if (
-        cantidad >= 500000
-    ) {
-
-        return {
-
-            nombre:
-                "500K Buyer",
-
-            nivel:
-                4,
-
-            clave:
-                "role500k"
-        };
-    }
-
-    if (
-        cantidad >= 100000
-    ) {
-
-        return {
-
-            nombre:
-                "100K Buyer",
-
-            nivel:
-                3,
-
-            clave:
-                "role100k"
-        };
-    }
-
-    if (
-        cantidad >= 10000
-    ) {
-
-        return {
-
-            nombre:
-                "10K Buyer",
-
-            nivel:
-                2,
-
-            clave:
-                "role10k"
-        };
-    }
-
-    if (
-        cantidad >= 1000
-    ) {
-
-        return {
-
-            nombre:
-                "1K Buyer",
-
-            nivel:
-                1,
-
-            clave:
-                "role1k"
-        };
-    }
-
-    if (cantidad >= 100) {
-        return {
-            nombre: "Buyer",
-            nivel: 1,
-            clave: "roleBuyer"
-        };
-    }
-
-    return {
+function obtenerRango(robux) {
+    const cantidad = Number(robux || 0);
+    const rangos = [
+        { minimo: 1000000, nombre: "+1000000", nivel: 7, clave: "role1m" },
+        { minimo: 500000, nombre: "+500000", nivel: 6, clave: "role500k" },
+        { minimo: 200000, nombre: "+200000", nivel: 5, clave: "role200k" },
+        { minimo: 100000, nombre: "+100000", nivel: 4, clave: "role100k" },
+        { minimo: 50000, nombre: "+50000", nivel: 3, clave: "role50k" },
+        { minimo: 10000, nombre: "+10000", nivel: 2, clave: "role10k" },
+        { minimo: 100, nombre: "Buyer +100", nivel: 1, clave: "roleBuyer" }
+    ];
+    return rangos.find(rango => cantidad >= rango.minimo) || {
         nombre: "Sin rango",
         nivel: 0,
         clave: null
