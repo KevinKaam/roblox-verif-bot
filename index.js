@@ -846,13 +846,16 @@ function obtenerConfigVanesaStock(
                 roleBuyer:
                     null,
 
-                role1k:
-                    null,
-
                 role10k:
                     null,
 
+                role50k:
+                    null,
+
                 role100k:
+                    null,
+
+                role200k:
                     null,
 
                 role500k:
@@ -881,8 +884,8 @@ function obtenerConfigVanesaStock(
         config.roles = {};
     }
 
-    if (config.roles.roleBuyer === undefined) {
-        config.roles.roleBuyer = null;
+    for (const clave of ["roleBuyer", "role10k", "role50k", "role100k", "role200k", "role500k", "role1m"]) {
+        if (config.roles[clave] === undefined) config.roles[clave] = null;
     }
 
     if (!config.usuarios) {
@@ -1095,12 +1098,13 @@ async function actualizarRoles(
 
         const cantidad = Number(robux || 0);
         const rangos = [
-            { clave: "roleBuyer", minimo: 100, nombre: "Buyer" },
-            { clave: "role1k", minimo: 1000, nombre: "1K Buyer" },
-            { clave: "role10k", minimo: 10000, nombre: "10K Buyer" },
-            { clave: "role100k", minimo: 100000, nombre: "100K Buyer" },
-            { clave: "role500k", minimo: 500000, nombre: "500K Buyer" },
-            { clave: "role1m", minimo: 1000000, nombre: "1M Buyer" }
+            { clave: "roleBuyer", minimo: 100, nombre: "Buyer +100" },
+            { clave: "role10k", minimo: 10000, nombre: "+10000" },
+            { clave: "role50k", minimo: 50000, nombre: "+50000" },
+            { clave: "role100k", minimo: 100000, nombre: "+100000" },
+            { clave: "role200k", minimo: 200000, nombre: "+200000" },
+            { clave: "role500k", minimo: 500000, nombre: "+500000" },
+            { clave: "role1m", minimo: 1000000, nombre: "+1000000" }
         ];
 
         // Los rangos son acumulativos: nunca quitamos un rol ya ganado.
@@ -1762,98 +1766,13 @@ client.once(
                             )
                 )
 
-                .addRoleOption(
-                    option =>
-                        option
-                            .setName("rol-buyer")
-                            .setDescription("Rol al llegar a 100 Robux")
-                            .setRequired(true)
-                )
-
-                .addRoleOption(
-                    option =>
-                        option
-
-                            .setName(
-                                "rol-1k"
-                            )
-
-                            .setDescription(
-                                "Rol al llegar a 1K"
-                            )
-
-                            .setRequired(
-                                true
-                            )
-                )
-
-                .addRoleOption(
-                    option =>
-                        option
-
-                            .setName(
-                                "rol-10k"
-                            )
-
-                            .setDescription(
-                                "Rol al llegar a 10K"
-                            )
-
-                            .setRequired(
-                                true
-                            )
-                )
-
-                .addRoleOption(
-                    option =>
-                        option
-
-                            .setName(
-                                "rol-100k"
-                            )
-
-                            .setDescription(
-                                "Rol al llegar a 100K"
-                            )
-
-                            .setRequired(
-                                true
-                            )
-                )
-
-                .addRoleOption(
-                    option =>
-                        option
-
-                            .setName(
-                                "rol-500k"
-                            )
-
-                            .setDescription(
-                                "Rol al llegar a 500K"
-                            )
-
-                            .setRequired(
-                                true
-                            )
-                )
-
-                .addRoleOption(
-                    option =>
-                        option
-
-                            .setName(
-                                "rol-1m"
-                            )
-
-                            .setDescription(
-                                "Rol al llegar a 1M"
-                            )
-
-                            .setRequired(
-                                true
-                            )
-                ),
+                .addRoleOption(option => option.setName("rol-buyer").setDescription("Rol al llegar a 100 Robux").setRequired(true))
+                .addRoleOption(option => option.setName("rol-10000").setDescription("Rol al llegar a 10,000 Robux").setRequired(true))
+                .addRoleOption(option => option.setName("rol-50000").setDescription("Rol al llegar a 50,000 Robux").setRequired(true))
+                .addRoleOption(option => option.setName("rol-100000").setDescription("Rol al llegar a 100,000 Robux").setRequired(true))
+                .addRoleOption(option => option.setName("rol-200000").setDescription("Rol al llegar a 200,000 Robux").setRequired(true))
+                .addRoleOption(option => option.setName("rol-500000").setDescription("Rol al llegar a 500,000 Robux").setRequired(true))
+                .addRoleOption(option => option.setName("rol-1000000").setDescription("Rol al llegar a 1,000,000 Robux").setRequired(true)),
 
             // ------------------------------------------------
             // 1KBASE
@@ -2411,33 +2330,15 @@ client.on(
                     "canal-comandos"
                 );
 
-            const rolBuyer =
-                interaction.options.getRole("rol-buyer");
-
-            const rol1k =
-                interaction.options.getRole(
-                    "rol-1k"
-                );
-
-            const rol10k =
-                interaction.options.getRole(
-                    "rol-10k"
-                );
-
-            const rol100k =
-                interaction.options.getRole(
-                    "rol-100k"
-                );
-
-            const rol500k =
-                interaction.options.getRole(
-                    "rol-500k"
-                );
-
-            const rol1m =
-                interaction.options.getRole(
-                    "rol-1m"
-                );
+            const rolesSeleccionados = {
+                roleBuyer: interaction.options.getRole("rol-buyer", true),
+                role10k: interaction.options.getRole("rol-10000", true),
+                role50k: interaction.options.getRole("rol-50000", true),
+                role100k: interaction.options.getRole("rol-100000", true),
+                role200k: interaction.options.getRole("rol-200000", true),
+                role500k: interaction.options.getRole("rol-500000", true),
+                role1m: interaction.options.getRole("rol-1000000", true)
+            };
 
             const db =
                 cargarDB();
@@ -2457,23 +2358,9 @@ client.on(
             config.canalComandos =
                 canalComandos.id;
 
-            config.roles.roleBuyer =
-                rolBuyer.id;
-
-            config.roles.role1k =
-                rol1k.id;
-
-            config.roles.role10k =
-                rol10k.id;
-
-            config.roles.role100k =
-                rol100k.id;
-
-            config.roles.role500k =
-                rol500k.id;
-
-            config.roles.role1m =
-                rol1m.id;
+            for (const [clave, rol] of Object.entries(rolesSeleccionados)) {
+                config.roles[clave] = rol.id;
+            }
 
             guardarDB(
                 db
