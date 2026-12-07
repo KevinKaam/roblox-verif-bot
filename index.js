@@ -1574,7 +1574,7 @@ client.once(
             new SlashCommandBuilder()
 
                 .setName(
-                    "user"
+                    "grupos"
                 )
 
                 .setDescription(
@@ -2267,7 +2267,7 @@ client.on(
 
         if (
             interaction.commandName ===
-            "user"
+            "grupos"
         ) {
 
             await interaction.deferReply();
