@@ -9,6 +9,7 @@ const {
     ButtonBuilder,
     ButtonStyle,
     ActionRowBuilder,
+    StringSelectMenuBuilder,
     ModalBuilder,
     TextInputBuilder,
     TextInputStyle,
@@ -41,11 +42,58 @@ const STATUS_WAITING = "<:Neutral:1579232450905907250>";
 const STATUS_MISSING = "<:No:1579232363458601121>";
 const TOP_CROWN = "<a:crown:1474660980884766843>";
 const COLORES = { lavanda: 0xDCD6F7, rosa: 0xF6DCE5, celeste: 0xD9ECF7, crema: 0xF7E7B5, menta: 0xCDECCF };
-const MONEDAS = { global: { nombre: "Global · USD", bandera: "🌐", simbolo: "$", precio1k: 7 }, mexico: { nombre: "México · MXN", bandera: "🇲🇽", simbolo: "$", precio1k: 120 }, peru: { nombre: "Perú · PEN", bandera: "🇵🇪", simbolo: "S/.", precio1k: 23.5 } };
+const MONEDAS = {
+    global: { nombre: "Global · USD", bandera: "🌐", simbolo: "USD" },
+    mexico: { nombre: "México · MXN", bandera: "🇲🇽", simbolo: "MXN" },
+    peru: { nombre: "Perú · PEN", bandera: "🇵🇪", simbolo: "PEN" }
+};
 function dineroBonito(n) { return Number(n).toFixed(2); }
+function obtenerTarifas1k(config) {
+    const guardadas = config.tarifas1k && typeof config.tarifas1k === "object" ? config.tarifas1k : {};
+    return {
+        global: Number.isFinite(Number(guardadas.global)) && Number(guardadas.global) > 0 ? Number(guardadas.global) : 7,
+        mexico: Number.isFinite(Number(guardadas.mexico)) && Number(guardadas.mexico) > 0 ? Number(guardadas.mexico) : 120,
+        peru: Number.isFinite(Number(guardadas.peru)) && Number(guardadas.peru) > 0 ? Number(guardadas.peru) : 23.5
+    };
+}
+function obtenerMoneda(config, clave) {
+    const base = MONEDAS[clave];
+    return base ? { ...base, precio1k: obtenerTarifas1k(config)[clave] } : null;
+}
 function precioRobux(n, m) { return Number(n) / 1000 * m.precio1k; }
 function calcularRobux(n, m) { return Math.floor(Number(n) / m.precio1k * 1000); }
 function opcionesMoneda(o) { return o.setName("moneda").setDescription("País o moneda").setRequired(true).addChoices({name:"🌐 Global · USD",value:"global"},{name:"🇲🇽 México · MXN",value:"mexico"},{name:"🇵🇪 Perú · PEN",value:"peru"}); }
+function crearBotonCambiarPais(tipo, cantidad, moneda, userId) {
+    return new ActionRowBuilder().addComponents(
+        new ButtonBuilder().setCustomId("vs_calc:" + [tipo, cantidad, moneda, userId].join(":")).setLabel("Cambiar país").setEmoji("🔄").setStyle(ButtonStyle.Success)
+    );
+}
+function crearEmbedCalculadora(tipo, cantidad, moneda) {
+    const esPrecio = tipo === "precio";
+    const resultado = esPrecio ? precioRobux(cantidad, moneda) : calcularRobux(cantidad, moneda);
+    const resultadoTexto = esPrecio
+        ? moneda.simbolo + " " + dineroBonito(resultado)
+        : formatearRobux(resultado) + " Robux";
+    return new EmbedBuilder()
+        .setColor(esPrecio ? 0xF6DCE5 : 0xCDECCF)
+        .setAuthor({ name: "VANESA STOCK" })
+        .setTitle(esPrecio ? "🛍️ Precio de tu compra" : "💸 Conversor de dinero a Robux")
+        .setDescription(
+            moneda.bandera + " **" + moneda.nombre + "**\n\n" +
+            (esPrecio
+                ? "🔢 **Cantidad:**\n" + ROBUX_EMOJI + " " + formatearRobux(cantidad) + " Robux"
+                : "💵 **Monto ingresado:**\n" + moneda.simbolo + " " + dineroBonito(cantidad)) +
+            "\n\n**" + (esPrecio ? "💰 Precio total:" : "🎁 Recibirás aproximadamente:") + "**\n" +
+            "# " + resultadoTexto
+        )
+        .addFields({
+            name: "📊 Tarifa",
+            value: "**" + moneda.simbolo + " " + dineroBonito(moneda.precio1k) + " / 1,000 Robux**",
+            inline: false
+        })
+        .setFooter({ text: "Vanesa Stock • Calculadora automática" })
+        .setTimestamp();
+}
 
 const DEFAULT_1K_BASE = 6.60;
 
@@ -892,6 +940,17 @@ function obtenerConfigVanesaStock(
         config.usuarios = {};
     }
 
+    if (!config.tarifas1k || typeof config.tarifas1k !== "object") {
+        config.tarifas1k = { global: 7, mexico: 120, peru: 23.5 };
+    } else {
+        const defaults = { global: 7, mexico: 120, peru: 23.5 };
+        for (const [pais, precio] of Object.entries(defaults)) {
+            if (!Number.isFinite(Number(config.tarifas1k[pais])) || Number(config.tarifas1k[pais]) <= 0) {
+                config.tarifas1k[pais] = precio;
+            }
+        }
+    }
+
     if (
         typeof config.precio1k !==
         "number"
@@ -1688,35 +1747,14 @@ client.once(
             // ------------------------------------------------
 
             new SlashCommandBuilder()
-
-                .setName(
-                    "1kbase"
-                )
-
-                .setDescription(
-                    "Cambia el precio de 1K Robux"
-                )
-
-                .addNumberOption(
-                    option =>
-                        option
-
-                            .setName(
-                                "base"
-                            )
-
-                            .setDescription(
-                                "Ejemplo: 7.50"
-                            )
-
-                            .setMinValue(
-                                0.01
-                            )
-
-                            .setRequired(
-                                true
-                            )
-                )
+                .setName("1kbase")
+                .setDescription("Consulta o modifica las tarifas de 1,000 Robux")
+                .addStringOption(option => option.setName("pais").setDescription("País cuya tarifa quieres modificar").addChoices(
+                    { name: "🌐 Global · USD", value: "global" },
+                    { name: "🇲🇽 México · MXN", value: "mexico" },
+                    { name: "🇵🇪 Perú · PEN", value: "peru" }
+                ).setRequired(false))
+                .addNumberOption(option => option.setName("base").setDescription("Nuevo precio por cada 1,000 Robux").setMinValue(0.01).setRequired(false))
 
             ,
             new SlashCommandBuilder()
@@ -1825,6 +1863,38 @@ client.once(
 client.on(
     "interactionCreate",
     async interaction => {
+
+        if (interaction.isButton() && interaction.customId.startsWith("vs_calc:")) {
+            const [tipo, cantidadTexto, monedaActual, userId] = interaction.customId.split(":").slice(1);
+            if (interaction.user.id !== userId) return interaction.reply({ content: "❌ Esta calculadora pertenece a otra persona.", ephemeral: true });
+            const menu = new StringSelectMenuBuilder()
+                .setCustomId("vs_calc_select:" + [tipo, cantidadTexto, userId].join(":"))
+                .setPlaceholder("Selecciona un país o moneda")
+                .addOptions(
+                    { label: "Global · USD", value: "global", emoji: "🌐", default: monedaActual === "global" },
+                    { label: "México · MXN", value: "mexico", emoji: "🇲🇽", default: monedaActual === "mexico" },
+                    { label: "Perú · PEN", value: "peru", emoji: "🇵🇪", default: monedaActual === "peru" }
+                );
+            return interaction.reply({ content: "🌎 **Selecciona el país para recalcular:**", components: [new ActionRowBuilder().addComponents(menu)], ephemeral: true });
+        }
+
+        if (interaction.isStringSelectMenu() && interaction.customId.startsWith("vs_calc_select:")) {
+            const [tipo, cantidadTexto, userId] = interaction.customId.split(":").slice(1);
+            if (interaction.user.id !== userId) return interaction.reply({ content: "❌ Este selector pertenece a otra persona.", ephemeral: true });
+            const cantidad = Number(cantidadTexto);
+            const clave = interaction.values[0];
+            const db = cargarDB();
+            const config = obtenerConfigVanesaStock(db, interaction.guild.id);
+            const moneda = obtenerMoneda(config, clave);
+            if (!moneda || !["calcular", "precio"].includes(tipo) || !Number.isFinite(cantidad) || cantidad <= 0) {
+                return interaction.reply({ content: "❌ No se pudo recalcular. Ejecuta el comando nuevamente.", ephemeral: true });
+            }
+            return interaction.update({
+                content: null,
+                embeds: [crearEmbedCalculadora(tipo, cantidad, moneda)],
+                components: [crearBotonCambiarPais(tipo, cantidad, clave, userId)]
+            });
+        }
 
         // ----------------------------------------------------
         // FORMULARIO PRIVADO PARA GUARDAR API KEY
@@ -1936,52 +2006,59 @@ client.on(
             return interaction.reply({ embeds: [embed] });
         }
 
-        if (interaction.commandName === "calcular") {
-            const cantidad = interaction.options.getNumber("cantidad", true);
-            const moneda = MONEDAS[interaction.options.getString("moneda", true)];
-            if (!moneda || !Number.isFinite(cantidad) || cantidad <= 0) return interaction.reply({ content: "🌷 Introduce una cantidad válida.", ephemeral: true });
-            const robux = calcularRobux(cantidad, moneda);
-            const embed = new EmbedBuilder()
-                .setColor(0xDCD6F7)
-                .setAuthor({ name: "VANESA STOCK  •  CALCULADORA" })
-                .setTitle("💸 Conversor de dinero a Robux")
-                .setDescription(
-                    moneda.bandera + " **" + moneda.nombre + "**\n" +
-                    "Dinero ingresado: **" + moneda.simbolo + dineroBonito(cantidad) + "**\n\n" +
-                    "<:robux:1434392243896193074> **" + formatearRobux(robux) + " ROBUX**"
-                )
-                .setFooter({ text: "Vanesa Stock • Calculadora de Robux" })
-                .setTimestamp();
-            return interaction.reply({ embeds: [embed] });
+        if (interaction.commandName === "1kbase") {
+            if (!esOwner(interaction)) return interaction.reply({ content: "❌ Solo el Owner puede utilizar este comando.", ephemeral: true });
+            const pais = interaction.options.getString("pais");
+            const base = interaction.options.getNumber("base");
+            if ((pais && base === null) || (!pais && base !== null)) {
+                return interaction.reply({ content: "🌷 Para modificar una tarifa debes indicar **país** y **base**. Ejecuta `/1kbase` sin opciones para consultar las tarifas.", ephemeral: true });
+            }
+            const db = cargarDB();
+            const config = obtenerConfigVanesaStock(db, interaction.guild.id);
+            if (pais && base !== null) {
+                config.tarifas1k[pais] = base;
+                guardarDB(db);
+                const moneda = obtenerMoneda(config, pais);
+                return interaction.reply({
+                    embeds: [new EmbedBuilder().setColor(0xCDECCF).setTitle("✅ Tarifa actualizada")
+                        .setDescription(moneda.bandera + " **" + moneda.nombre + "**\nNueva tarifa: **" + moneda.simbolo + " " + dineroBonito(base) + " por cada 1,000 Robux**")
+                        .setFooter({ text: "Vanesa Stock • Tarifa guardada" }).setTimestamp()],
+                    ephemeral: true
+                });
+            }
+            const t = obtenerTarifas1k(config);
+            return interaction.reply({
+                embeds: [new EmbedBuilder().setColor(0xDCD6F7).setTitle("📊 Tarifas base · Vanesa Stock")
+                    .setDescription("Tarifas actuales por cada **1,000 Robux**. Para cambiar una, selecciona país y escribe la nueva base.")
+                    .addFields(
+                        { name: "🌐 Global · USD", value: "**USD " + dineroBonito(t.global) + "**", inline: true },
+                        { name: "🇲🇽 México · MXN", value: "**MXN " + dineroBonito(t.mexico) + "**", inline: true },
+                        { name: "🇵🇪 Perú · PEN", value: "**PEN " + dineroBonito(t.peru) + "**", inline: true }
+                    ).setFooter({ text: "Vanesa Stock BOT" }).setTimestamp()],
+                ephemeral: true
+            });
         }
 
-        if (interaction.commandName === "precio") {
-            const cantidad = interaction.options.getInteger("cantidad", true);
-            const moneda = MONEDAS[interaction.options.getString("moneda", true)];
-            if (!moneda || !Number.isSafeInteger(cantidad) || cantidad <= 0) return interaction.reply({ content:"🌷 Introduce una cantidad válida de Robux.",ephemeral:true });
-            const total = precioRobux(cantidad, moneda);
-            const embed = new EmbedBuilder()
-                .setColor(0xF6DCE5)
-                .setAuthor({ name: "VANESA STOCK  •  LISTA DE PRECIOS" })
-                .setTitle("🛍️ Precio de tu compra")
-                .setDescription(
-                    "Estás consultando el valor de:\n\n" +
-                    "<:robux:1434392243896193074> **" + formatearRobux(cantidad) + " ROBUX**\n\n" +
-                    "━━━━━━━━━━━━━━━━━━━━\n" +
-                    "**TOTAL A PAGAR**\n" +
-                    "# " + moneda.simbolo + dineroBonito(total)
-                )
-                .addFields(
-                    { name: "🌍 Región", value: "**" + moneda.nombre + "**", inline: true },
-                    { name: "🏷️ Tarifa aplicada", value: "**" + moneda.simbolo + dineroBonito(moneda.precio1k) + "** por cada 1.000 Robux", inline: true },
-                    { name: "📦 Cantidad", value: "**" + formatearRobux(cantidad) + " Robux**", inline: true }
-                )
-                .setFooter({ text: "Vanesa Stock • Precio según la tarifa vigente" })
-                .setTimestamp();
-            return interaction.reply({ embeds: [embed] });
+        if (interaction.commandName === "calcular" || interaction.commandName === "precio") {
+            const tipo = interaction.commandName;
+            const cantidad = tipo === "precio"
+                ? interaction.options.getInteger("cantidad", true)
+                : interaction.options.getNumber("cantidad", true);
+            const clave = interaction.options.getString("moneda", true);
+            if (!Number.isFinite(cantidad) || cantidad <= 0 || (tipo === "precio" && !Number.isSafeInteger(cantidad))) {
+                return interaction.reply({ content: "🌷 Introduce una cantidad válida.", ephemeral: true });
+            }
+            const db = cargarDB();
+            const config = obtenerConfigVanesaStock(db, interaction.guild.id);
+            const moneda = obtenerMoneda(config, clave);
+            if (!moneda) return interaction.reply({ content: "🌷 Selecciona un país válido.", ephemeral: true });
+            return interaction.reply({
+                embeds: [crearEmbedCalculadora(tipo, cantidad, moneda)],
+                components: [crearBotonCambiarPais(tipo, cantidad, clave, interaction.user.id)]
+            });
         }
 
-        // ====================================================
+                // ====================================================
         // TUTORIAL
         // ====================================================
 
