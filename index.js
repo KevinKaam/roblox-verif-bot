@@ -2318,64 +2318,39 @@ client.on(
                             },
 
                             {
-                                name: "🛍️ Buyer · 100+",
-                                value: `${rolBuyer}`,
+                                name: "🛍️ Buyer +100",
+                                value: `${rolesSeleccionados.roleBuyer}`,
                                 inline: true
                             },
-
                             {
-                                name:
-                                    `${ROBUX_EMOJI} 1K`,
-
-                                value:
-                                    `${rol1k}`,
-
-                                inline:
-                                    true
+                                name: "🌟 +10000",
+                                value: `${rolesSeleccionados.role10k}`,
+                                inline: true
                             },
-
                             {
-                                name:
-                                    `${ROBUX_EMOJI} 10K`,
-
-                                value:
-                                    `${rol10k}`,
-
-                                inline:
-                                    true
+                                name: "🌟 +50000",
+                                value: `${rolesSeleccionados.role50k}`,
+                                inline: true
                             },
-
                             {
-                                name:
-                                    `${ROBUX_EMOJI} 100K`,
-
-                                value:
-                                    `${rol100k}`,
-
-                                inline:
-                                    true
+                                name: "🌟 +100000",
+                                value: `${rolesSeleccionados.role100k}`,
+                                inline: true
                             },
-
                             {
-                                name:
-                                    `${ROBUX_EMOJI} 500K`,
-
-                                value:
-                                    `${rol500k}`,
-
-                                inline:
-                                    true
+                                name: "🌟 +200000",
+                                value: `${rolesSeleccionados.role200k}`,
+                                inline: true
                             },
-
                             {
-                                name:
-                                    `${ROBUX_EMOJI} 1M`,
-
-                                value:
-                                    `${rol1m}`,
-
-                                inline:
-                                    true
+                                name: "🌟 +500000",
+                                value: `${rolesSeleccionados.role500k}`,
+                                inline: true
+                            },
+                            {
+                                name: "🌟 +1000000",
+                                value: `${rolesSeleccionados.role1m}`,
+                                inline: true
                             },
 
                             {
