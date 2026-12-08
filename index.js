@@ -1875,7 +1875,7 @@ client.on(
                     { label: "México · MXN", value: "mexico", emoji: "🇲🇽", default: monedaActual === "mexico" },
                     { label: "Perú · PEN", value: "peru", emoji: "🇵🇪", default: monedaActual === "peru" }
                 );
-            return interaction.reply({ content: "🌎 **Selecciona el país para recalcular:**", components: [new ActionRowBuilder().addComponents(menu)], ephemeral: true });
+            return interaction.update({ content: "🌎 **Selecciona el país para recalcular:**", embeds: [], components: [new ActionRowBuilder().addComponents(menu)] });
         }
 
         if (interaction.isStringSelectMenu() && interaction.customId.startsWith("vs_calc_select:")) {
